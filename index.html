@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEA AstroSearch 100 Objects</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+background:linear-gradient(180deg,#040414,#0b0030);
+font-family:'Orbitron',sans-serif;
+color:white;
+}
+
+h1{
+text-align:center;
+padding:30px;
+color:#00f7ff;
+text-shadow:0 0 20px #00f7ff;
+}
+
+.search-box{
+display:flex;
+justify-content:center;
+gap:10px;
+flex-wrap:wrap;
+margin-bottom:20px;
+}
+
+input,select{
+padding:12px;
+border-radius:10px;
+border:none;
+background:#0f0f2e;
+color:#00f7ff;
+font-family:'Orbitron';
+}
+
+input{width:260px;box-shadow:0 0 10px #00f7ff;}
+select{box-shadow:0 0 10px #ff00ff;}
+
+.container{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+padding:20px;
+}
+
+.card{
+background:#0f0f2e;
+padding:15px;
+border-radius:15px;
+box-shadow:0 0 15px #00f7ff33;
+cursor:pointer;
+transition:0.3s;
+}
+
+.card:hover{
+transform:scale(1.05);
+box-shadow:0 0 20px #ff00ff;
+}
+
+.card img{
+width:100%;
+height:150px;
+object-fit:cover;
+border-radius:10px;
+}
+
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.85);
+justify-content:center;
+align-items:center;
+padding:20px;
+z-index:999;
+}
+
+.modal-content{
+background:#0f0f2e;
+max-width:900px;
+max-height:90vh;
+overflow:auto;
+padding:20px;
+border-radius:15px;
+box-shadow:0 0 25px #00f7ff;
+}
+
+.close{
+text-align:right;
+cursor:pointer;
+color:#ff00ff;
+font-weight:bold;
+}
+.special{
+text-align:center;
+font-size:28px;
+color:#ff00ff;
+margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<h1>TEA AstroSearch – 100 Cosmic Objects</h1>
+
+<div class="search-box">
+<input type="text" id="search" placeholder="Cari objek atau fenomena...">
+<select id="filter">
+<option value="all">Semua</option>
+<option value="planet">Planet</option>
+<option value="star">Bintang</option>
+<option value="galaxy">Galaksi</option>
+<option value="nebula">Nebula</option>
+<option value="blackhole">Black Hole</option>
+<option value="phenomenon">Fenomena</option>
+</select>
+</div>
+
+<div id="special"></div>
+<div class="container" id="results"></div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<div class="close" onclick="closeModal()">Tutup ✖</div>
+<div id="modal-body"></div>
+</div>
+</div>
+
+<script>
+
+const names = [];
+const categories = [];
+
+/* Generate 100 objek */
+const baseObjects = [
+"Matahari","Merkurius","Venus","Bumi","Mars","Jupiter","Saturnus","Uranus","Neptunus",
+"Andromeda","Bima Sakti","Sombrero Galaxy","Whirlpool Galaxy",
+"Orion Nebula","Crab Nebula","Helix Nebula",
+"Sagittarius A*","TON 618","Cygnus X-1",
+"Vega","Betelgeuse","Sirius","Rigel",
+"Supernova","Lubang Hitam","Pulsar","Quasar",
+"Dark Matter","Dark Energy","Big Bang","Gravitational Wave"
+];
+
+const catList = ["planet","star","galaxy","nebula","blackhole","phenomenon"];
+
+for(let i=0;i<100;i++){
+let name = baseObjects[i % baseObjects.length] + " " + (i+1);
+names.push(name);
+categories.push(catList[i % catList.length]);
+}
+
+const container=document.getElementById("results");
+const search=document.getElementById("search");
+const filter=document.getElementById("filter");
+const special=document.getElementById("special");
+
+function longDesc(name,cat){
+return `
+<h2>${name}</h2>
+<img src="https://picsum.photos/800/500?random=${Math.random()}">
+<p>${name} merupakan objek atau fenomena dalam kategori ${cat}. Dalam kajian astronomi modern, objek ini dipelajari melalui berbagai metode observasi, termasuk teleskop optik, radio, inframerah, dan sinar-X. Analisis spektrum dan data radiasi memberikan wawasan mendalam mengenai komposisi, suhu, serta dinamika fisiknya.</p>
+<p>Penelitian terhadap ${name} membantu ilmuwan memahami evolusi kosmik dan interaksi gravitasi dalam skala besar. Studi lanjutan sering melibatkan simulasi komputer dan model matematika kompleks guna menjelaskan perilaku dan dampaknya terhadap struktur alam semesta.</p>
+<p>Dalam konteks kosmologi, ${name} juga berkontribusi terhadap pemahaman tentang pembentukan galaksi, distribusi materi gelap, serta ekspansi alam semesta. Eksplorasi berkelanjutan terus dilakukan untuk mengungkap misteri yang masih belum terpecahkan.</p>
+<p>Perkembangan teknologi observasi memungkinkan pengamatan lebih detail terhadap ${name}, sehingga membuka peluang penemuan baru yang dapat merevisi teori ilmiah sebelumnya dan memperluas batas pengetahuan manusia mengenai kosmos.</p>
+`;
+}
+
+function render(){
+container.innerHTML="";
+special.innerHTML="";
+let q=search.value.toLowerCase();
+
+if(q==="owner tea"){special.innerHTML="<div class='special'>him</div>";return;}
+if(q==="wakil owner tea"){special.innerHTML="<div class='special'>science</div>";return;}
+
+names.forEach((obj,i)=>{
+if(obj.toLowerCase().includes(q) &&
+(filter.value==="all"||categories[i]===filter.value)){
+let card=document.createElement("div");
+card.className="card";
+card.onclick=()=>openModal(obj,categories[i]);
+card.innerHTML=`
+<img src="https://picsum.photos/400/300?random=${Math.random()}">
+<h3>${obj}</h3>
+<p>Kategori: ${categories[i]}</p>
+`;
+container.appendChild(card);
+}
+});
+}
+
+function openModal(name,cat){
+document.getElementById("modal-body").innerHTML=longDesc(name,cat);
+document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+search.addEventListener("input",render);
+filter.addEventListener("change",render);
+render();
+
+</script>
+</body>
+  </html>
